@@ -15,6 +15,11 @@ service cloud.firestore {
     match /settings/{doc} { allow read, write: if isOwner(); }
     match /items/{id}     { allow read, write: if isOwner(); }
 
+    // Kundenkartei, Ausgaben, Schadensakte: nur du
+    match /customers/{id} { allow read, write: if isOwner(); }
+    match /expenses/{id} { allow read, write: if isOwner(); }
+    match /damages/{id} { allow read, write: if isOwner(); }
+
     match /rentals/{rentalId} {
       // Du darfst alles. Liste aller Mieten nur für dich.
       allow list, create, delete: if isOwner();

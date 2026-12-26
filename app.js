@@ -6,7 +6,7 @@ import {
   ITEM_TYPES, LOCK_TYPES, DEFAULT_CHECKLIST, PHOTO_KINDS, ID_KINDS, FEE_TYPES, LICENSE_CLASSES,
   DEFAULT_SETTINGS, DEFAULT_TERMS, rentalStatus, requiredDocs, docsComplete, COND_KINDS, feesTotal, suggestLateFee, contractHtml,
   downloadContract, shareContract, kautionPayout, compressImage, calcPrice, waLink, normPhone, EXPENSE_CATS, DAMAGE_STATUS, DAMAGE_PAYER, SignaturePad, initStore, isDemo, APP_NAME,
-} from './common.js?v=6';
+} from './common.js?v=7';
 
 let store, user = null;
 let items = [], rentals = [], customers = [], expenses = [], damages = [], settings = { ...DEFAULT_SETTINGS };
@@ -505,7 +505,7 @@ function waUrl(phone, text) {
 }
 const ppUrl = (amount) => settings.paypalMe ? `https://paypal.me/${encodeURIComponent(settings.paypalMe)}/${num(amount).toFixed(2)}EUR` : '';
 const checklistLines = (r) => [...(r.item?.checklist || '').split('\n').map(s => s.trim()).filter(Boolean), ...(r.extras || []).map(x => 'Zubehör: ' + x.name)];
-async function upd(r, patch, msg) { try { await store.update('rentals', r.id, { ...patch, updatedAt: nowIso() }); if (msg) toast(msg, 'ok'); } catch (e) { toast('Fehler: ' + e.message, 'err'); } }
+async function upd(r, patch, msg) { try { await store.update('rentals', r.id, { ...patch, updatedAt: nowIso() }); if (msg) toast(msg, 'ok'); return true; } catch (e) { toast('Fehler: ' + e.message, 'err'); return false; } }
 const daysLeft = (fromIso, days) => Math.ceil((new Date(fromIso).getTime() + days * 864e5 - Date.now()) / 864e5);
 const idDays = () => num(settings.loeschTage) || 90;
 const fotoDays = () => num(settings.fotoTage) || 365;
@@ -822,8 +822,7 @@ function bindRentalForm(r, isNew) {
 function bindRentalActions(r) {
   // Unterschrift vor Ort
   if ($('#rSig')) bindSigPad('rSig', async (sig) => {
-    await upd(r, { signature: sig, signedAt: nowIso(), signedBy: 'vorort', ownerSignature: settings.ownerSignature || r.ownerSignature || null }, 'Vertrag unterschrieben ✓');
-    dirty = false;
+    if (await upd(r, { signature: sig, signedAt: nowIso(), signedBy: 'vorort', ownerSignature: settings.ownerSignature || r.ownerSignature || null }, 'Vertrag unterschrieben ✓')) { dirty = false; render(true); } // neue Ansicht sofort zeigen
   }, () => {
     if (!r.mieter?.name) { toast('Erst Mieter-Name eintragen und speichern', 'err'); return false; }
     if (!$('#accept').checked) { toast('Bitte Häkchen „gelesen und einverstanden“ setzen', 'err'); return false; }
@@ -833,8 +832,7 @@ function bindRentalActions(r) {
   // Quittung Kaution
   if ($('#qSig')) bindSigPad('qSig', async (sig) => {
     const st = settlement(r);
-    await upd(r, { kautionQuittung: { sig, at: nowIso(), betrag: Math.round(st.auszahlung * 100) / 100 } }, 'Quittung gespeichert ✓');
-    dirty = false;
+    if (await upd(r, { kautionQuittung: { sig, at: nowIso(), betrag: Math.round(st.auszahlung * 100) / 100 } }, 'Quittung gespeichert ✓')) { dirty = false; render(true); } // neue Ansicht sofort zeigen
   });
 
   // Fotos: Kamera oder Galerie

@@ -4,7 +4,7 @@
 import {
   $, $$, esc, num, eur, nowIso, fmtDT, fmtShort, rentalDays, toast, PHOTO_KINDS, LICENSE_CLASSES,
   rentalStatus, feesTotal, waLink, requiredDocs, docsComplete, COND_KINDS, contractHtml, downloadContract, compressImage, SignaturePad, initStore, isDemo, FEE_TYPES,
-} from './common.js?v=6';
+} from './common.js?v=7';
 
 const app = $('#app');
 const id = new URLSearchParams(location.search).get('id');
